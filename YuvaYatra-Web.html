@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172238"><title>YuvaYatra — Explore India</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--navy:#172238;--blue:#29466b;--saffron:#e87524;--cream:#fffaf4;--ink:#202633;--muted:#687386;--line:#eee4da}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(130deg,var(--navy),var(--blue));color:#fff;padding:28px 18px 34px;border-radius:0 0 26px 26px}
+.wrap{max-width:1050px;margin:auto;padding:0 16px}header .wrap{padding:0 4px}
+.kicker{font-size:12px;letter-spacing:2px;font-weight:800;color:#ffd3a8}h1{font-size:clamp(30px,6vw,46px);margin:7px 0 4px}header p{color:#e6edf7;margin:0;max-width:650px}
+main{padding-top:18px;padding-bottom:38px}.searchrow{display:flex;gap:9px;margin:12px 0}.searchrow input{flex:1;min-width:0}
+input,select{font:inherit;padding:13px 14px;border:1px solid #dfd8d1;border-radius:12px;background:white;color:var(--ink)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 15px;font-weight:700;background:#f2e2d3;color:#67370f}
+.primary{background:var(--saffron);color:white}.dark{background:var(--navy);color:white}.tools,.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.filters button.active{background:var(--navy);color:#fff}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin:16px 0}
+.panel p{margin:5px 0;color:var(--muted);font-size:14px}.status{font-size:13px;color:var(--muted);margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 5px 18px #1c26300b}
+.photo{height:165px;background:linear-gradient(135deg,#d8e0e9,#f2dfcc);display:flex;align-items:center;justify-content:center;font-size:42px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}.body{padding:14px}.body h2{font-size:19px;margin:0 0 4px}.meta{font-size:12px;color:#9a511c;font-weight:800}.body p{font-size:14px;line-height:1.5;color:#566071;min-height:62px}.links{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.links a{color:#a74d11;font-weight:750;text-decoration:none;font-size:14px}.fav{margin-left:auto;padding:8px 10px;background:#f8eee6}.empty{padding:30px;text-align:center;color:var(--muted);background:#fff;border-radius:15px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:520px){.searchrow{flex-wrap:wrap}.searchrow input{flex-basis:100%}.photo{height:145px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="kicker">YOUTH • CULTURE • DISCOVERY</div><h1>🇮🇳 YuvaYatra</h1><p>Explore India's incredible destinations, discover their stories and plan your next journey.</p></div></header>
+<main class="wrap">
+  <div class="searchrow"><input id="search" aria-label="Search destinations" placeholder="Search a place, state or category…" oninput="render()"><button class="primary" onclick="voiceSearch()">🎙 Voice search</button></div>
+  <div class="filters" id="filters">
+    <button class="active" data-filter="All">All India</button><button data-filter="Heritage">Heritage</button><button data-filter="Nature">Nature</button><button data-filter="Beach">Beaches</button><button data-filter="Spiritual">Spiritual</button><button data-filter="Favorites">♥ Favorites</button>
+  </div>
+  <div class="tools"><select id="language" aria-label="Assistant language"><option value="en-IN">Assistant: English</option><option value="te-IN">సహాయకుడు: తెలుగు</option><option value="hi-IN">सहायक: हिन्दी</option></select><button class="dark" onclick="welcome()">🔊 Hear welcome</button></div>
+  <section class="panel"><strong>Explore with YuvaYatra</strong><p>Search destinations, learn what makes each place special, save favourites and open directions in Google Maps.</p><div id="status" class="status">Voice features depend on browser and device support. You can always use the search box.</div></section>
+  <section id="cards" class="grid" aria-live="polite"></section>
+</main>
+<footer>YuvaYatra • Discover responsibly. Check official local guidance before travelling.</footer>
+<script>
+const destinations=[
+ {name:"Taj Mahal",state:"Uttar Pradesh",type:"Heritage",emoji:"🏛️",why:"A world-renowned white-marble monument in Agra and a masterpiece of Mughal architecture.",search:"Taj Mahal Agra"},
+ {name:"Hampi",state:"Karnataka",type:"Heritage",emoji:"🛕",why:"Explore the extraordinary ruins, temples and stone architecture of the Vijayanagara Empire.",search:"Hampi Karnataka"},
+ {name:"Charminar",state:"Telangana",type:"Heritage",emoji:"🕌",why:"An iconic four-minaret landmark at the heart of Hyderabad's historic old city.",search:"Charminar Hyderabad"},
+ {name:"Konark Sun Temple",state:"Odisha",type:"Heritage",emoji:"☀️",why:"A UNESCO World Heritage site celebrated for its monumental stone architecture and detailed carvings.",search:"Konark Sun Temple Odisha"},
+ {name:"Munnar",state:"Kerala",type:"Nature",emoji:"🌿",why:"A beautiful hill destination known for tea gardens, green valleys and mountain scenery.",search:"Munnar Kerala"},
+ {name:"Kaziranga National Park",state:"Assam",type:"Nature",emoji:"🦏",why:"Known for its grassland ecosystems and conservation of the greater one-horned rhinoceros.",search:"Kaziranga National Park Assam"},
+ {name:"Valley of Flowers",state:"Uttarakhand",type:"Nature",emoji:"🌸",why:"A Himalayan national park famous for alpine meadows and seasonal displays of wildflowers.",search:"Valley of Flowers Uttarakhand"},
+ {name:"Goa Coast",state:"Goa",type:"Beach",emoji:"🏖️",why:"Discover a varied coastline, lively markets and a distinctive blend of Indian and Portuguese-influenced heritage.",search:"Goa beaches"},
+ {name:"Radhanagar Beach",state:"Andaman and Nicobar Islands",type:"Beach",emoji:"🌊",why:"A celebrated island beach known for its natural coastal scenery and clear waters.",search:"Radhanagar Beach Havelock"},
+ {name:"Golden Temple",state:"Punjab",type:"Spiritual",emoji:"✨",why:"The Harmandir Sahib in Amritsar is an important Sikh place of worship, known for its welcoming spirit and community kitchen.",search:"Golden Temple Amritsar"},
+ {name:"Varanasi Ghats",state:"Uttar Pradesh",type:"Spiritual",emoji:"🪔",why:"The riverfront ghats are central to Varanasi's long history, religious traditions and cultural life.",search:"Varanasi ghats"}
+];
+let filter="All";let favorites=JSON.parse(localStorage.getItem("yy-favorites")||"[]");
+document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));render()}));
+function safe(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){let q=document.getElementById("search").value.trim().toLowerCase();let list=destinations.filter(p=>(filter==="All"||p.type===filter||(filter==="Favorites"&&favorites.includes(p.name)))&&[p.name,p.state,p.type,p.why].join(" ").toLowerCase().includes(q));
+document.getElementById("cards").innerHTML=list.length?list.map(p=>`<article class="card"><div class="photo"><img loading="lazy" src="https://images.unsplash.com/featured/640x420/?${encodeURIComponent(p.search)}" alt="${safe(p.name)}" onerror="this.style.display='none';this.parentElement.textContent='${p.emoji}'"></div><div class="body"><div class="meta">${safe(p.state)} · ${safe(p.type)}</div><h2>${safe(p.name)}</h2><p>${safe(p.why)}</p><div class="links"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+" "+p.state)}">Open directions ↗</a><button class="fav" onclick="toggleFav('${safe(p.name)}')">${favorites.includes(p.name)?"♥ Saved":"♡ Save"}</button></div></div></article>`).join(""):`<div class="empty">No destinations found. Try another search or category.</div>`}
+function toggleFav(n){favorites=favorites.includes(n)?favorites.filter(x=>x!==n):[...favorites,n];localStorage.setItem("yy-favorites",JSON.stringify(favorites));render()}
+function speak(t){if(!("speechSynthesis"in window)){status("Text-to-speech is unavailable in this browser.");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=document.getElementById("language").value;speechSynthesis.speak(u)}
+function welcome(){let l=document.getElementById("language").value;let msg=l==="te-IN"?"యువయాత్రకు స్వాగతం. భారతదేశంలోని అద్భుతమైన ప్రదేశాలు, వారసత్వం మరియు ప్రకృతిని అన్వేషించండి.":l==="hi-IN"?"युवायात्रा में आपका स्वागत है। भारत की अद्भुत जगहों, विरासत और प्रकृति को खोजें।":"Welcome to YuvaYatra. Explore India's remarkable heritage, nature, beaches and culture. Search for a destination and open directions to plan your journey.";speak(msg)}
+function status(t){document.getElementById("status").textContent=t}
+function voiceSearch(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){status("Voice recognition is not supported in this browser. Please type your search.");return}let r=new SR();r.lang=document.getElementById("language").value;r.onstart=()=>status("Listening…");r.onresult=e=>{document.getElementById("search").value=e.results[0][0].transcript;render();status("Showing results for: "+e.results[0][0].transcript)};r.onerror=()=>status("Speech recognition was unavailable. Please try typing.");r.start()}
+render();
+if("serviceWorker"in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
